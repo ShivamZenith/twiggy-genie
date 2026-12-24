@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f6f7f3" />
+  <meta name="description" content="Twiggy Genie: safe AI-powered food ordering through chat and MCP." />
+  <title>Twiggy Genie · Order with AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Twiggy Genie home">
+        <span class="brand-mark">t<span>✦</span></span>
+        <span class="brand-copy"><strong>twiggy</strong><small>GENIE</small></span>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="section-eyebrow">YOUR TABLE</div>
+        <label class="field-label" for="city">Delivery city</label>
+        <select id="city" class="input-control">
+          <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+        </select>
+        <label class="field-label" for="diet">Food preference</label>
+        <select id="diet" class="input-control">
+          <option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">No restriction</option>
+        </select>
+        <label class="field-label" for="allergens">Allergies to avoid</label>
+        <input id="allergens" class="input-control" value="peanut" placeholder="peanut, dairy, soy" />
+        <div class="field-hint">Comma-separated. These are hard restrictions.</div>
+        <label class="field-label" for="budget">Max price per dish (₹)</label>
+        <input id="budget" class="input-control" type="number" min="1" max="10000" value="500" />
+        <button id="save-profile" class="button button-outline button-full">Save preferences</button>
+      </div>
+
+      <div class="sidebar-section quick-section">
+        <div class="section-eyebrow">TRY ASKING</div>
+        <button class="prompt-chip" data-prompt="Something spicy under ₹300 that arrives in 30 minutes">🌶️ Spicy under ₹300</button>
+        <button class="prompt-chip" data-prompt="A light Jain lunch">🥗 Light Jain lunch</button>
+        <button class="prompt-chip" data-prompt="Vegetarian dinner without dairy under ₹350">🌱 Dairy-free dinner</button>
+        <button class="prompt-chip" data-prompt="Show me the menu for R001">📖 Show a menu</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="secure-icon">✓</span><span><strong>Safety built in</strong><small>Diet and allergy checks run on the server.</small></span></div>
+        <button id="connect-open" class="connect-link"><span>⌘</span> Connect an AI assistant <span class="arrow">↗</span></button>
+        <div class="user-line"><span class="avatar">G</span><span><strong id="profile-name">Guest diner</strong><small id="profile-summary">Bengaluru · Vegetarian</small></span><span class="online-dot"></span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="top-kicker">YOUR PERSONAL FOOD ASSISTANT</div><h1>What sounds good today?</h1></div>
+        <div class="top-actions"><span class="status-pill"><i></i> Genie is ready</span><button id="connect-top" class="button button-dark">Connect MCP <span>↗</span></button></div>
+      </header>
+
+      <div class="workspace">
+        <section class="chat-panel">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="welcome-block" id="welcome-block">
+              <div class="welcome-orbit"><span>✳</span></div>
+              <div class="welcome-label">HELLO, I'M GENIE</div>
+              <h2>Good food.<br /><em>Good decisions.</em></h2>
+              <p>Tell me what you're craving. I'll find food that fits your taste, budget and dietary needs.</p>
+              <div class="welcome-tags"><span>✦ Allergy-aware</span><span>✦ Budget-conscious</span><span>✦ MCP-connected</span></div>
+            </div>
+            <div id="messages" class="messages" aria-live="polite"></div>
+            <div id="recommendations" class="recommendations"></div>
+            <div id="order-feedback"></div>
+          </div>
+          <div class="composer-wrap">
+            <div class="composer-box">
+              <textarea id="chat-input" rows="1" placeholder="Ask Genie for something delicious…" aria-label="Message Genie"></textarea>
+              <div class="composer-actions"><span class="composer-hint"><kbd>↵</kbd> to send <span>·</span> Genie checks every dish before it enters your cart</span><button id="send-button" class="send-button" aria-label="Send message">↑</button></div>
+            </div>
+            <div class="fine-print">Genie can make mistakes. Always review your order and confirm before checkout.</div>
+          </div>
+        </section>
+
+        <aside class="cart-panel">
+          <div class="cart-heading"><div><div class="section-eyebrow">YOUR ORDER</div><h2>My cart <span id="cart-count" class="count-bubble">0</span></h2></div><button id="clear-cart" class="text-button" title="Clear cart">Clear</button></div>
+          <div class="cart-restaurant" id="cart-restaurant"><span class="restaurant-icon">⌂</span><span><strong>Ready when you are</strong><small>Your picks will show up here</small></span></div>
+          <div id="cart-items" class="cart-items"><div class="empty-cart"><div class="empty-cart-icon">＋</div><strong>Your cart is empty</strong><p>Ask Genie to find a dish, or add one from the recommendations.</p></div></div>
+          <div class="cart-summary" id="cart-summary" hidden>
+            <div class="summary-line"><span>Items subtotal</span><strong id="cart-subtotal">₹0</strong></div>
+            <div class="summary-line"><span>Delivery</span><strong>₹0</strong></div>
+            <div class="summary-line total-line"><span>Total</span><strong id="cart-total">₹0</strong></div>
+            <div class="eta-note"><span>◷</span><span>Estimated delivery <strong id="cart-eta">—</strong></span></div>
+            <div id="cart-warnings" class="cart-warnings"></div>
+            <button id="preview-order" class="button button-primary button-full">Review order <span>→</span></button>
+          </div>
+          <div class="cart-bottom"><div class="cart-security"><span>♧</span><span>Order confirmation is always required.</span></div><button id="track-latest" class="text-button">Track latest order</button></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div id="connect-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+      <button class="modal-close" id="connect-close" aria-label="Close">×</button>
+      <div class="modal-kicker">MODEL CONTEXT PROTOCOL</div>
+      <h2 id="connect-title">Take Twiggy anywhere.</h2>
+      <p>Connect Claude, Cursor or another MCP-capable assistant to the same authenticated cart and ordering tools.</p>
+      <label class="field-label" for="mcp-url">Remote MCP endpoint</label><div class="copy-row"><input id="mcp-url" class="input-control mono" readonly /><button class="copy-button" data-copy="mcp-url">Copy</button></div>
+      <label class="field-label" for="mcp-token">Your personal access token</label><div class="copy-row"><input id="mcp-token" class="input-control mono" readonly /><button class="copy-button" data-copy="mcp-token">Copy</button></div>
+      <div class="warning-box"><strong>Keep this token private.</strong> Anyone with it can use your Twiggy account and cart. It expires after 24 hours.</div>
+      <label class="field-label" for="mcp-config">Cursor / MCP configuration</label><pre id="mcp-config" class="code-box"></pre><button id="copy-config" class="button button-dark button-full">Copy configuration</button>
+      <div class="modal-foot">Transport: Streamable HTTP · Authentication: Bearer token · 8 commerce tools</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
