@@ -12,7 +12,38 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <section id="auth-screen" class="auth-screen" aria-label="Twiggy Genie account access">
+    <div class="auth-decoration auth-decoration-one"></div><div class="auth-decoration auth-decoration-two"></div>
+    <div class="auth-layout">
+      <div class="auth-story">
+        <a class="brand auth-brand" href="/" aria-label="Twiggy Genie home"><span class="brand-mark">t<span>✦</span></span><span class="brand-copy"><strong>twiggy</strong><small>GENIE</small></span></a>
+        <div class="auth-story-copy"><span class="auth-overline">A BETTER WAY TO ORDER</span><h1>Good food starts<br>with a <em>good idea.</em></h1><p>Your personal food assistant finds dishes that fit your taste, budget and dietary needs. Just tell Genie what you're craving.</p>
+          <div class="auth-benefits"><div><span>✳</span><span><strong>Thoughtful recommendations</strong><small>Discover dishes across 120 restaurants.</small></span></div><div><span>✓</span><span><strong>Diet and allergy aware</strong><small>Safety checks run before food enters your cart.</small></span></div><div><span>⌘</span><span><strong>Your assistant, your choice</strong><small>Chat here or connect through MCP.</small></span></div></div>
+        </div><div class="auth-story-foot">A little more thoughtful. A lot more delicious.</div>
+      </div>
+      <div class="auth-card-wrap"><div class="auth-card">
+        <div class="auth-card-heading"><span class="auth-overline">WELCOME TO TWIGGY</span><h2 id="auth-heading">Welcome back.</h2><p id="auth-subheading">Sign in to pick up where your cravings left off.</p></div>
+        <div class="auth-tabs" role="tablist"><button type="button" id="show-login" class="auth-tab active" role="tab" aria-selected="true">Log in</button><button type="button" id="show-register" class="auth-tab" role="tab" aria-selected="false">Create account</button></div>
+        <form id="login-form" class="auth-form">
+          <label for="login-email">Email address</label><input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button class="button button-primary auth-submit" type="submit">Log in <span>→</span></button>
+        </form>
+        <form id="register-form" class="auth-form" hidden>
+          <label for="register-email">Email address</label><input id="register-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <label for="register-password">Create password</label><input id="register-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+          <div class="auth-form-grid"><div><label for="register-city">Delivery city</label><select id="register-city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></div><div><label for="register-diet">Food preference</label><select id="register-diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">No restriction</option></select></div></div>
+          <label for="register-allergens">Allergies <span>(optional, comma-separated)</span></label><input id="register-allergens" type="text" placeholder="e.g. peanut, dairy">
+          <label for="register-budget">Max price per dish (₹)</label><input id="register-budget" type="number" min="1" max="10000" value="500" required>
+          <button class="button button-primary auth-submit" type="submit">Create my account <span>→</span></button>
+        </form>
+        <div class="auth-divider"><span>OR</span></div><button id="guest-access" class="guest-button" type="button">Continue as guest <span>↗</span></button>
+        <p class="auth-legal">By continuing, you agree to use Twiggy responsibly. Your food preferences help Genie make safer recommendations.</p>
+        <p id="auth-error" class="auth-error" role="alert" hidden></p>
+      </div><div class="auth-card-note"><span class="auth-note-dot"></span> Your account and cart stay yours.</div></div>
+    </div>
+  </section>
+  <div class="app-shell" id="app-shell" hidden>
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="Twiggy Genie home">
         <span class="brand-mark">t<span>✦</span></span>
@@ -48,7 +79,7 @@
       <div class="sidebar-bottom">
         <div class="secure-note"><span class="secure-icon">✓</span><span><strong>Safety built in</strong><small>Diet and allergy checks run on the server.</small></span></div>
         <button id="connect-open" class="connect-link"><span>⌘</span> Connect an AI assistant <span class="arrow">↗</span></button>
-        <div class="user-line"><span class="avatar">G</span><span><strong id="profile-name">Guest diner</strong><small id="profile-summary">Bengaluru · Vegetarian</small></span><span class="online-dot"></span></div>
+        <div class="user-line"><span class="avatar">G</span><span class="user-copy"><strong id="profile-name">Guest diner</strong><small id="profile-summary">Bengaluru · Vegetarian</small></span><button id="logout-button" class="logout-button" type="button" title="Log out">↗</button><span class="online-dot"></span></div>
       </div>
     </aside>
 

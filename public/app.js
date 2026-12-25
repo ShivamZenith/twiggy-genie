@@ -1,5 +1,5 @@
 const $ = (selector) => document.querySelector(selector);
-const state = { token: sessionStorage.getItem('twiggy_token') || '', profile: null, history: [], cart: null, pendingPreview: null, busy: false };
+const state = { token: sessionStorage.getItem('twiggy_token') || '', profile: null, history: [], cart: null, pendingPreview: null, busy: false, userEmail: sessionStorage.getItem('twiggy_email') || '', isGuest: sessionStorage.getItem('twiggy_guest') === 'true' };
 const rupees = (value) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
@@ -75,29 +75,87 @@ function renderProfile(profile) {
   $('#diet').value = profile.diet;
   $('#allergens').value = (profile.allergens || []).join(', ');
   $('#budget').value = profile.budget ?? '';
-  $('#profile-name').textContent = profile.diet === 'jain' ? 'Jain diner' : profile.diet === 'nonveg' ? 'Food explorer' : 'Guest diner';
+  $('#profile-name').textContent = state.isGuest ? 'Guest diner' : (state.userEmail || 'Twiggy member');
   $('#profile-summary').textContent = `${profile.city} · ${profile.diet}`;
 }
 async function createGuest() {
   const response = await fetch('/api/eval/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 500, address: 'Indiranagar, Bengaluru' }) });
-  if (!response.ok) throw new Error('Could not start a demo session.');
-  const data = await response.json(); state.token = data.token; sessionStorage.setItem('twiggy_token', state.token); return data.user.profile;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error?.message || 'Could not start a demo session.');
+  state.token = data.token; state.userEmail = ''; state.isGuest = true;
+  sessionStorage.setItem('twiggy_token', state.token); sessionStorage.removeItem('twiggy_email'); sessionStorage.setItem('twiggy_guest', 'true');
+  return data.user.profile;
+}
+function showAuth(mode = 'login', error = '') {
+  $('#auth-screen').hidden = false; $('#app-shell').hidden = true;
+  setAuthMode(mode); setAuthError(error);
+}
+function setAuthError(message = '') {
+  const el = $('#auth-error'); el.textContent = message; el.hidden = !message;
+}
+function setAuthMode(mode) {
+  const register = mode === 'register';
+  $('#login-form').hidden = register; $('#register-form').hidden = !register;
+  $('#show-login').classList.toggle('active', !register); $('#show-register').classList.toggle('active', register);
+  $('#show-login').setAttribute('aria-selected', String(!register)); $('#show-register').setAttribute('aria-selected', String(register));
+  $('#auth-heading').textContent = register ? 'Make it yours.' : 'Welcome back.';
+  $('#auth-subheading').textContent = register ? 'Create your account and tell Genie what you love.' : 'Sign in to pick up where your cravings left off.';
+  setAuthError('');
+}
+async function enterApp(profile) {
+  $('#auth-screen').hidden = true; $('#app-shell').hidden = false;
+  renderProfile(profile); renderCart(await api('/api/cart'));
+  const health = await fetch('/health').then((r) => r.json());
+  if (health.features?.llm_enabled) $('.status-pill').innerHTML = '<i></i> Genie AI is connected';
+  addWelcomeMessage();
 }
 async function boot() {
+  if (!state.token) { showAuth('login'); return; }
   try {
-    let profile;
-    if (state.token) {
-      try { const me = await api('/api/me'); profile = me.profile; }
-      catch { state.token = ''; sessionStorage.removeItem('twiggy_token'); }
-    }
-    if (!profile) profile = await createGuest();
-    renderProfile(profile);
-    renderCart(await api('/api/cart'));
-    const health = await fetch('/health').then((r) => r.json());
-    if (health.features?.llm_enabled) $('.status-pill').innerHTML = '<i></i> Genie AI is connected';
-    addWelcomeMessage();
-  } catch (error) { toast(error.message); }
+    const me = await api('/api/me');
+    await enterApp(me.profile);
+  } catch (error) {
+    state.token = ''; state.profile = null; state.userEmail = ''; state.isGuest = false;
+    sessionStorage.removeItem('twiggy_token'); sessionStorage.removeItem('twiggy_email'); sessionStorage.removeItem('twiggy_guest');
+    showAuth('login', 'Your session has expired. Please sign in again.');
+  }
 }
+async function login(event) {
+  event.preventDefault(); setAuthError('');
+  const button = $('#login-form button[type="submit"]'); button.disabled = true; button.textContent = 'Signing in…';
+  try {
+    const result = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#login-email').value.trim(), password: $('#login-password').value }) }).then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error?.message || 'Unable to sign in.'); return d; });
+    state.token = result.token; state.userEmail = result.user?.email || $('#login-email').value.trim(); state.isGuest = false;
+    sessionStorage.setItem('twiggy_token', state.token); sessionStorage.setItem('twiggy_email', state.userEmail); sessionStorage.removeItem('twiggy_guest');
+    await enterApp(result.user?.profile || (await api('/api/me')).profile); toast('Welcome back.');
+  } catch (error) { setAuthError(error.message); }
+  finally { button.disabled = false; button.innerHTML = 'Log in <span>→</span>'; }
+}
+async function register(event) {
+  event.preventDefault(); setAuthError('');
+  const button = $('#register-form button[type="submit"]'); button.disabled = true; button.textContent = 'Creating account…';
+  try {
+    const payload = { email: $('#register-email').value.trim(), password: $('#register-password').value, city: $('#register-city').value, diet: $('#register-diet').value, allergens: $('#register-allergens').value.split(',').map((x) => x.trim()).filter(Boolean), budget: Number($('#register-budget').value) || 500 };
+    const result = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error?.message || 'Unable to create account.'); return d; });
+    state.token = result.token; state.userEmail = result.user?.email || payload.email; state.isGuest = false;
+    sessionStorage.setItem('twiggy_token', state.token); sessionStorage.setItem('twiggy_email', state.userEmail); sessionStorage.removeItem('twiggy_guest');
+    await enterApp(result.user?.profile || (await api('/api/me')).profile); toast('Your Twiggy account is ready.');
+  } catch (error) { setAuthError(error.message); }
+  finally { button.disabled = false; button.innerHTML = 'Create my account <span>→</span>'; }
+}
+async function enterAsGuest() {
+  const button = $('#guest-access'); button.disabled = true; button.textContent = 'Preparing your table…'; setAuthError('');
+  try { const profile = await createGuest(); await enterApp(profile); toast('You are browsing as a guest.'); }
+  catch (error) { setAuthError(error.message); }
+  finally { button.disabled = false; button.innerHTML = 'Continue as guest <span>↗</span>'; }
+}
+function logout() {
+  state.token = ''; state.profile = null; state.cart = null; state.history = []; state.pendingPreview = null; state.userEmail = ''; state.isGuest = false;
+  sessionStorage.removeItem('twiggy_token'); sessionStorage.removeItem('twiggy_email'); sessionStorage.removeItem('twiggy_guest');
+  $('#messages').innerHTML = ''; $('#recommendations').innerHTML = ''; $('#order-feedback').innerHTML = '';
+  $('#welcome-block').style.display = ''; showAuth('login'); toast('You have been logged out.');
+}
+
 function addWelcomeMessage() {
   // Keep the landing panel uncluttered until the user starts a conversation.
 }
@@ -231,6 +289,13 @@ async function copyValue(id) {
   try { await navigator.clipboard.writeText(value); toast('Copied to clipboard.'); }
   catch { $(id).select?.(); toast('Select and copy the value.'); }
 }
+
+$('#show-login').addEventListener('click', () => setAuthMode('login'));
+$('#show-register').addEventListener('click', () => setAuthMode('register'));
+$('#login-form').addEventListener('submit', login);
+$('#register-form').addEventListener('submit', register);
+$('#guest-access').addEventListener('click', enterAsGuest);
+$('#logout-button').addEventListener('click', logout);
 
 $('#save-profile').addEventListener('click', saveProfile);
 $('#send-button').addEventListener('click', handleChat);
