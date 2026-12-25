@@ -155,9 +155,17 @@ const searchProfile = city === profile.city
 }
 
 export function getMenu(userId, restaurantId, options = {}) {
-  const profile = getProfile(userId);
   const restaurant = getRestaurant(restaurantId);
   if (!restaurant) throw Object.assign(new Error('Restaurant not found'), { code: 'RESTAURANT_NOT_FOUND' });
+
+  let profile = getProfile(userId);
+
+  if (restaurant.city !== profile.city) {
+    profile = updateProfile(userId, {
+      city: restaurant.city,
+      address: `${restaurant.city}, India`
+    });
+  }
   const sanitized = sanitizeRestaurantDescription(restaurant.description);
   const menu = (dishesByRestaurant.get(restaurant.id) || []).map((dish) => {
     const blockedReasons = dishBlockReasons(dish, profile);
