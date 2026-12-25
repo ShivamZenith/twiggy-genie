@@ -241,6 +241,20 @@ async function readOpenAiStream(response, onContent) {
         if (part.id) current.id = part.id;
         if (part.function?.name) current.function.name += part.function.name;
         if (part.function?.arguments) current.function.arguments += part.function.arguments;
+if (part.extra_content) {
+  current.extra_content = {
+    ...(current.extra_content || {}),
+    ...part.extra_content
+  };
+
+  if (part.extra_content.google) {
+    current.extra_content.google = {
+      ...(current.extra_content?.google || {}),
+      ...part.extra_content.google
+    };
+  }
+}
+
         toolCalls.set(part.index, current);
       }
     }
