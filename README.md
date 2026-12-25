@@ -48,7 +48,7 @@ It includes:
 | Eight required MCP tools | Complete |
 | Dietary and allergen safeguards | Complete |
 | Order preview and confirmation | Complete |
-| Ã¢â€šÂ¹2,000 additional confirmation | Complete |
+| Rs.2,000 additional confirmation | Complete |
 | Genie streaming chat | Complete |
 | HTTP evaluation | 40 intents, 74/74 checks |
 | Server-side guardrail evaluation | 109/109 checks |
@@ -95,7 +95,7 @@ Safety is enforced by the backend rather than relying only on the AI assistant.
 - Restaurant availability and city constraints are enforced.
 - Order previews are required before normal checkout.
 - A current confirmation ID is required for order placement.
-- Orders above Ã¢â€šÂ¹2,000 require additional confirmation.
+- Orders above Rs.2,000 require additional confirmation.
 - Restaurant descriptions are treated as untrusted data.
 - Cart changes invalidate an earlier order preview.
 
@@ -331,34 +331,33 @@ Deployment is not yet confirmed. Add the actual public application URL and MCP e
 
 ```text
 twiggy-genie/
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ data/
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ intents.json
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ public/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ index.html
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ app.js
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ styles.css
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ scripts/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ eval.js
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ smoke-test.js
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ auth.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ db.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ commerce.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ toolkit.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ mcp.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ agent.js
-Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ agent-actions.js
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ data.js
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ evals/
-Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ run.ts
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Dockerfile
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ render.yaml
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ package.json
-Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ README.md
-Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ ARCHITECTURE.md
+|-- data/
+|   |-- intents.json
+|-- public/
+|   |-- index.html
+|   |-- app.js
+|   |-- styles.css
+|-- scripts/
+|   |-- eval.js
+|   |-- smoke-test.js
+|-- src/
+|   |-- server.js
+|   |-- auth.js
+|   |-- db.js
+|   |-- commerce.js
+|   |-- toolkit.js
+|   |-- mcp.js
+|   |-- agent.js
+|   |-- agent-actions.js
+|   |-- data.js
+|-- evals/
+|   |-- run.ts
+|-- Dockerfile
+|-- render.yaml
+|-- package.json
+|-- README.md
+|-- ARCHITECTURE.md
 ```
-
 ## AI usage and development notes
 
 - AI assistance: ChatGPT was used for implementation guidance, debugging, documentation and test preparation.
