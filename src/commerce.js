@@ -112,6 +112,7 @@ export function searchRestaurants(userId, args = {}) {
   }
 
   const city = requestedRestaurant?.city || args.city || profile.city;
+  const searchProfile = city === profile.city
   ? profile
   : { ...profile, city, lat: undefined, lng: undefined };
 
