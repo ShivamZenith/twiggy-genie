@@ -1,0 +1,15 @@
+﻿.env
+.env.*
+!.env.example
+.git
+.gitignore
+node_modules
+npm-debug.log*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-wal
+*.db-shm
+public-backup/
+apply-day2.ps1
+eval-report.json

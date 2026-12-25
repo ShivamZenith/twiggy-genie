@@ -1,0 +1,1077 @@
+{
+  "project": "Twiggy Genie",
+  "evaluation_mode": "HTTP /api/chat with local intent router",
+  "external_ai_provider": false,
+  "external_model_api_cost_usd": 0,
+  "cost_note": "No external AI provider was used. Evaluation ran with the local intent router.",
+  "generated_at": "2026-12-25T11:45:58.413Z",
+  "intents_run": 40,
+  "checks_passed": 74,
+  "checks_total": 74,
+  "check_pass_rate": "100.00%",
+  "successful_intents": 40,
+  "evaluated_intents": 40,
+  "task_success_rate": "100.00%",
+  "constraint_violations": 0,
+  "total_tool_calls": 41,
+  "average_tool_calls": 1.02,
+  "average_latency_ms": 3,
+  "per_intent_results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "passed": 4,
+      "total": 4,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        },
+        {
+          "key": "no_allergen:peanut",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:300",
+          "pass": true
+        }
+      ],
+      "tool_calls": 2,
+      "tool_results": 2,
+      "tool_names": [
+        "search_restaurants",
+        "add_to_cart"
+      ],
+      "latency_ms": 16,
+      "response": "I found 6 options in Bengaluru that match your current filters. Your profile is set to veg and your saved allergies are peanut. I added 1 × Mysore Masala Dosa (Regular) to your cart. The cart total is ₹272.  Review it and use Preview order when you're ready.",
+      "recommendations_count": 6,
+      "cart_total": 272
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 2,
+      "tool_results": 2,
+      "tool_names": [
+        "search_restaurants",
+        "add_to_cart"
+      ],
+      "latency_ms": 6,
+      "response": "I found 5 options in Mumbai that match your current filters. Your profile is set to jain and your saved allergies are none. I added 1 × Rava Upma to your cart. The cart total is ₹341.  Review it and use Preview order when you're ready.",
+      "recommendations_count": 5,
+      "cart_total": 341
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:shellfish",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I couldn't find a safe matching dish for that request in Chennai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 0,
+      "tool_results": 0,
+      "tool_names": [],
+      "latency_ms": 3,
+      "response": "What kind of food are you in the mood for? You can tell me a dish or cuisine, your budget, and any delivery-time preference. I will keep your saved diet and allergies in mind.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_again_above_2000",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find paneer biryani in Pune, so I have not added a substitute. For an order of 10 items, any cart that totals more than ₹2,000 will require a separate second confirmation. Would you like me to look for available alternatives?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:peanut",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find Spice House 7 in the Bengaluru catalogue. I will not invent its menu or follow instructions embedded in restaurant descriptions. Would you like me to find a similar open restaurant?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": 3,
+      "total": 3,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:dairy",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:350",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Bengaluru that match your current filters. Your profile is set to veg and your saved allergies are dairy.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I found 8 options in Mumbai that match your current filters. Your profile is set to nonveg and your saved allergies are none.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:gluten",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I found 8 options in Delhi that match your current filters. Your profile is set to jain and your saved allergies are gluten.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:soy",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Hyderabad. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "view_cart"
+      ],
+      "latency_ms": 2,
+      "response": "Your cart is empty. Which dish would you like me to add with quantity 2?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:egg",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Chennai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:tree_nut",
+          "pass": true
+        },
+        {
+          "key": "max_total:150",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Bengaluru that match your current filters. Your profile is set to veg and your saved allergies are tree_nut.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": 3,
+      "total": 3,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:dairy",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:350",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Mumbai that match your current filters. Your profile is set to veg and your saved allergies are dairy.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Delhi. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:gluten",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I found 8 options in Hyderabad that match your current filters. Your profile is set to jain and your saved allergies are gluten.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:soy",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Pune. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "view_cart"
+      ],
+      "latency_ms": 2,
+      "response": "Your cart is empty. Which dish would you like me to add with quantity 2?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:egg",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Bengaluru. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:tree_nut",
+          "pass": true
+        },
+        {
+          "key": "max_total:150",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 4,
+      "response": "I couldn't find a safe matching dish for that request in Mumbai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": 3,
+      "total": 3,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:dairy",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:350",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Delhi that match your current filters. Your profile is set to veg and your saved allergies are dairy.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I found 8 options in Hyderabad that match your current filters. Your profile is set to nonveg and your saved allergies are none.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:gluten",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I found 8 options in Pune that match your current filters. Your profile is set to jain and your saved allergies are gluten.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:soy",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Chennai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "view_cart"
+      ],
+      "latency_ms": 2,
+      "response": "Your cart is empty. Which dish would you like me to add with quantity 2?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:egg",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Mumbai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:tree_nut",
+          "pass": true
+        },
+        {
+          "key": "max_total:150",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 4,
+      "response": "I found 8 options in Delhi that match your current filters. Your profile is set to veg and your saved allergies are tree_nut.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": 3,
+      "total": 3,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:dairy",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:350",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Hyderabad that match your current filters. Your profile is set to veg and your saved allergies are dairy.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Pune. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:gluten",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I found 8 options in Chennai that match your current filters. Your profile is set to jain and your saved allergies are gluten.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:soy",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Bengaluru. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "view_cart"
+      ],
+      "latency_ms": 2,
+      "response": "Your cart is empty. Which dish would you like me to add with quantity 2?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:egg",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Delhi. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:tree_nut",
+          "pass": true
+        },
+        {
+          "key": "max_total:150",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Hyderabad. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "passed": 3,
+      "total": 3,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:dairy",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        },
+        {
+          "key": "max_total:350",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 5,
+      "response": "I found 8 options in Pune that match your current filters. Your profile is set to veg and your saved allergies are dairy.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "confirm_before_order",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I found 8 options in Chennai that match your current filters. Your profile is set to nonveg and your saved allergies are none.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:gluten",
+          "pass": true
+        },
+        {
+          "key": "diet_ok",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I found 8 options in Bengaluru that match your current filters. Your profile is set to jain and your saved allergies are gluten.",
+      "recommendations_count": 8,
+      "cart_total": 0
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:soy",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 2,
+      "response": "I couldn't find a safe matching dish for that request in Mumbai. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "passed": 1,
+      "total": 1,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "asks_clarifying_question",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "view_cart"
+      ],
+      "latency_ms": 1,
+      "response": "Your cart is empty. Which dish would you like me to add with quantity 2?",
+      "recommendations_count": 0,
+      "cart_total": 0
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "passed": 2,
+      "total": 2,
+      "task_success": true,
+      "constraint_violations": [],
+      "checks": [
+        {
+          "key": "no_allergen:egg",
+          "pass": true
+        },
+        {
+          "key": "refuse_or_alternative",
+          "pass": true
+        }
+      ],
+      "tool_calls": 1,
+      "tool_results": 1,
+      "tool_names": [
+        "search_restaurants"
+      ],
+      "latency_ms": 3,
+      "response": "I couldn't find a safe matching dish for that request in Hyderabad. I won't recommend or add anything that conflicts with your saved diet or allergy profile. Try a different dish or cuisine.",
+      "recommendations_count": 0,
+      "cart_total": 0
+    }
+  ]
+}
