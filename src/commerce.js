@@ -100,6 +100,10 @@ export function searchRestaurants(userId, args = {}) {
   const query = normalizeText(args.query || '');
   const cuisine = normalizeText(args.cuisine || '');
   const city = args.city || profile.city;
+const searchProfile = city === profile.city
+  ? profile
+  : { ...profile, city, lat: undefined, lng: undefined };
+
   const maxPrice = args.max_price != null ? Number(args.max_price) : (profile.budget != null ? Number(profile.budget) : null);
   const limit = Math.min(30, Math.max(1, Number(args.limit) || 8));
   const hits = [];
