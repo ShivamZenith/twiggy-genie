@@ -96,11 +96,22 @@ function checkDishForUser(dish, restaurant, profile) {
 }
 
 export function searchRestaurants(userId, args = {}) {
-  const profile = getProfile(userId);
+  let profile = getProfile(userId);
   const query = normalizeText(args.query || '');
   const cuisine = normalizeText(args.cuisine || '');
-  const city = args.city || profile.city;
-const searchProfile = city === profile.city
+
+  const requestedRestaurant = allRestaurants.find(
+    (restaurant) => normalizeText(restaurant.name) === query
+  );
+
+  if (requestedRestaurant && requestedRestaurant.city !== profile.city) {
+    profile = updateProfile(userId, {
+      city: requestedRestaurant.city,
+      address: `${requestedRestaurant.city}, India`
+    });
+  }
+
+  const city = requestedRestaurant?.city || args.city || profile.city;
   ? profile
   : { ...profile, city, lat: undefined, lng: undefined };
 
