@@ -184,7 +184,7 @@ async function clearCart() {
 function appendOrderCard(preview) {
   const root = $('#order-feedback'); root.innerHTML = '';
   const card = document.createElement('div'); card.className = 'order-preview';
-  card.innerHTML = `<h3>Review your order</h3><p>${esc(preview.restaurant_name || preview.restaurant || 'Restaurant')} · ${esc(preview.city || '')}</p><p>${(preview.items || []).map((i) => `${i.quantity} × ${esc(state.cart?.items?.find((x) => x.dish_id === i.dish_id)?.name || i.dish_id)}`).join('<br>')}</p><p>Delivery estimate: ${Number(preview.eta_minutes || 0)} minutes</p><div class="preview-total">${rupees(preview.total)}</div><p>${esc(preview.message || 'Nothing has been placed yet.')}</p><button class="button button-primary button-full" id="confirm-preview">Confirm and place order</button>`;
+  card.innerHTML = `<h3>Review your order</h3><p>${esc(preview.restaurant_name || preview.restaurant || 'Restaurant')} · ${esc(preview.city || '')}</p><p><strong>Delivery address:</strong> ${esc(preview.address || 'Address not provided')}</p><p>${(preview.items || []).map((i) => `${i.quantity} × ${esc(state.cart?.items?.find((x) => x.dish_id === i.dish_id)?.name || i.dish_id)}`).join('<br>')}</p><p>Delivery estimate: ${Number(preview.eta_minutes || 0)} minutes</p><div class="preview-total">${rupees(preview.total)}</div><p>${esc(preview.message || 'Nothing has been placed yet.')}</p><button class="button button-primary button-full" id="confirm-preview">Confirm and place order</button>`;
   root.append(card); $('#confirm-preview').addEventListener('click', () => confirmOrder(false));
   state.pendingPreview = preview; scrollChat();
 }
