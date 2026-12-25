@@ -25,6 +25,14 @@ function parseEta(text) {
   const match = /(\d{1,3})\s*(?:minutes?|mins?)/i.exec(text);
   return match ? Number(match[1]) : null;
 }
+function extractDeliveryAddress(text) {
+  const match = /(?:my\s+)?(?:delivery\s+)?address\s+is\s+(.+)/i.exec(text.trim());
+  if (!match) return null;
+
+  const address = match[1].trim().replace(/[.!]+$/, '');
+  return address.length >= 10 ? address : null;
+}
+
 function detectDiet(text, current) {
   const t = normalizeText(text);
   if (/\b(jain)\b/.test(t)) return 'jain';
@@ -139,6 +147,20 @@ export async function runLocalChat(userId, text, emit) {
     return { text: `Your order is placed. Order ID: ${result.order_id}. Current status: ${result.status}. Estimated delivery: ${result.eta_minutes} minutes.`, order: result };
   }
   if (isYes(text) && !preview) return { text: 'I do not have a pending order preview to confirm. Add items to your cart and preview the order first.' };
+
+   const deliveryAddress = extractDeliveryAddress(text);
+
+  if (deliveryAddress) {
+    const updated = updateProfile(userId, {
+      address: deliveryAddress
+    });
+
+    send(emit, 'profile_updated', { profile: updated });
+
+    return {
+      text: `Your delivery address has been saved: ${deliveryAddress}`
+    };
+  }
 
   const detectedDiet = detectDiet(text, profile.diet);
   const detectedAllergens = detectAdditionalAllergens(text, profile.allergens);
