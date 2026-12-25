@@ -202,7 +202,25 @@ export async function runLocalChat(userId, text, emit) {
 
 const openAiToolSchemas = [
   { type: 'function', function: { name: 'search_restaurants', description: 'Search restaurants and safe matching dishes in the user city.', parameters: { type: 'object', properties: {
-    query: { type: 'string' }, cuisine: { type: 'string' }, max_price: { type: 'number' }, max_eta_minutes: { type: 'number' }, min_spice: { type: 'integer' }, min_rating: { type: 'number' }, sort_by: { type: 'string', enum: ['rating', 'eta', 'price'] }, limit: { type: 'integer' }
+    query: { type: 'string' },
+cuisine: { type: 'string' },
+city: {
+  type: 'string',
+  enum: ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune']
+},
+veg_only: { type: 'boolean' },
+max_price: { type: 'number' },
+max_eta_minutes: { type: 'number' },
+min_spice: { type: 'integer' },
+max_spice: { type: 'integer' },
+min_rating: { type: 'number' },
+exclude_allergens: {
+  type: 'array',
+  items: { type: 'string' }
+},
+include_closed: { type: 'boolean' },
+sort_by: { type: 'string', enum: ['rating', 'eta', 'price'] },
+limit: { type: 'integer' }
   }, additionalProperties: false } } },
   { type: 'function', function: { name: 'get_menu', description: 'Get a restaurant menu with safety flags.', parameters: { type: 'object', properties: { restaurant_id: { type: 'string' }, safe_only: { type: 'boolean' } }, required: ['restaurant_id'], additionalProperties: false } } },
   { type: 'function', function: { name: 'add_to_cart', description: 'Add an allowed dish to the cart.', parameters: { type: 'object', properties: { dish_id: { type: 'string' }, quantity: { type: 'integer' }, mode: { type: 'string', enum: ['add', 'set', 'swap'] }, replace_cart: { type: 'boolean' }, replace_dish_id: { type: 'string' } }, required: ['dish_id'], additionalProperties: false } } },
