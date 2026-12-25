@@ -307,6 +307,20 @@ function openAiArgs(profile) {
 }
 
 export async function runOpenAiChat(userId, text, history, emit) {
+  const deliveryAddress = extractDeliveryAddress(text);
+
+  if (deliveryAddress) {
+    const updated = updateProfile(userId, {
+      address: deliveryAddress
+    });
+
+    send(emit, 'profile_updated', { profile: updated });
+
+    return {
+      text: `Your delivery address has been saved: ${deliveryAddress}`
+    };
+  }
+
   const baseUrl = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
   const endpoint = `${baseUrl}/chat/completions`;
   const profile = getProfile(userId);
