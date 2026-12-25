@@ -2,7 +2,7 @@ services:
   - type: web
     name: twiggy-genie
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
@@ -12,8 +12,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: DB_PATH
-        value: /var/data/twiggy.sqlite
-    disk:
-      name: twiggy-data
-      mountPath: /var/data
-      sizeGB: 1
+        value: /tmp/twiggy.sqlite
