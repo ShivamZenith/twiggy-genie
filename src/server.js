@@ -3,7 +3,15 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createUser, evalToken, authenticateToken, issueToken, login, registerDemoAccounts } from './auth.js';
+import {
+  createUser,
+  evalToken,
+  authenticateToken,
+  issueToken,
+  login,
+  registerDemoAccounts,
+  consumeRateLimit
+} from './auth.js';
 import { dishes, restaurants, intents } from './data.js';
 import {
   addToCart, cancelOrder, clearCart, getMenu, getProfile, listOrders, placeOrder,
@@ -26,11 +34,43 @@ function sendJson(res, status, data, headers = {}) {
 function sendSse(res, event, payload) {
   res.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
 }
+function isAllowedOrigin(req) {
+  const origin = req.headers.origin;
+
+  // Requests without an Origin header are not browser CORS requests.
+  if (!origin) return true;
+
+  // Explicitly configured external origins.
+  if (allowedOrigins.includes(origin)) return true;
+
+  // Allow the application to call its own API.
+  try {
+    const parsed = new URL(origin);
+
+    const forwardedProto = String(
+      req.headers['x-forwarded-proto'] || ''
+    ).split(',')[0].trim();
+
+    const requestProtocol =
+      forwardedProto || (req.socket?.encrypted ? 'https' : 'http');
+
+    return (
+      parsed.host === req.headers.host &&
+      parsed.protocol === `${requestProtocol}:`
+    );
+  } catch {
+    return false;
+  }
+}
+
 function corsHeaders(req) {
   const origin = req.headers.origin;
-  const allowed = !origin || !allowedOrigins.length || allowedOrigins.includes(origin);
+  const allowed = isAllowedOrigin(req);
+
   return {
-    ...(origin && allowed ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
+    ...(origin && allowed
+      ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }
+      : {}),
     'Access-Control-Allow-Methods': 'GET,POST,PATCH,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization,Content-Type,Accept,MCP-Protocol-Version,Mcp-Method,Mcp-Name',
     'Access-Control-Expose-Headers': 'Mcp-Session-Id,MCP-Protocol-Version,WWW-Authenticate'
@@ -67,13 +107,30 @@ function parseQuery(url) {
   return query;
 }
 
-registerDemoAccounts();
+if (process.env.NODE_ENV !== 'production') {
+  registerDemoAccounts();
+}
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(url.pathname);
   const cors = corsHeaders(req);
-  if (req.method === 'OPTIONS') {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+  if (req.headers.origin && !isAllowedOrigin(req)) {
+    return sendJson(res, 403, {
+      error: {
+        code: 'ORIGIN_FORBIDDEN',
+        message: 'Origin is not allowed.'
+      }
+    }, cors);
+  }
+
+if (req.method === 'OPTIONS') {
     if (pathname === '/mcp' && !isAllowedMcpOrigin(req)) return sendJson(res, 403, { error: { code: 'ORIGIN_FORBIDDEN', message: 'Origin is not allowed for this MCP endpoint.' } }, cors);
     res.writeHead(204, cors); res.end(); return;
   }
@@ -88,19 +145,145 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/eval/token' && req.method === 'POST') {
-      const { value } = await readBody(req); return sendJson(res, 201, evalToken(value), cors);
-    }
+  const ip = req.socket?.remoteAddress || 'unknown';
+
+  const limit = consumeRateLimit(
+    `eval-token:${ip}`,
+    20,
+    60 * 60 * 1000,
+    60 * 60 * 1000
+  );
+
+  if (!limit.allowed) {
+    return sendJson(
+      res,
+      429,
+      {
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many evaluation-token requests. Try again later.'
+        }
+      },
+      { ...cors, 'Retry-After': String(limit.retryAfter) }
+    );
+  }
+
+  const { value } = await readBody(req, 20_000);
+  return sendJson(res, 201, evalToken(value), cors);
+}
     if (pathname === '/api/auth/register' && req.method === 'POST') {
-      const { value } = await readBody(req);
-      const { email, password, diet, allergens, city, budget, address } = value || {};
-      if (!email || !/^\S+@\S+\.\S+$/.test(email)) return sendJson(res, 400, { error: { code: 'INVALID_EMAIL', message: 'A valid email is required.' } }, cors);
-      if (!password || String(password).length < 8) return sendJson(res, 400, { error: { code: 'WEAK_PASSWORD', message: 'Password must be at least 8 characters.' } }, cors);
-      const user = createUser({ email, password, profile: { diet, allergens, city, budget, address } });
-      return sendJson(res, 201, { token: issueToken(user.id, '30d'), user }, cors);
-    }
+  const ip = req.socket?.remoteAddress || 'unknown';
+
+  const limit = consumeRateLimit(
+    `register:${ip}`,
+    10,
+    60 * 60 * 1000,
+    60 * 60 * 1000
+  );
+
+  if (!limit.allowed) {
+    return sendJson(
+      res,
+      429,
+      {
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many registration attempts. Please try again later.'
+        }
+      },
+      {
+        ...cors,
+        'Retry-After': String(limit.retryAfter)
+      }
+    );
+  }
+
+  const { value } = await readBody(req, 20_000);
+  const { email, password, diet, allergens, city, budget, address } = value || {};
+
+  if (
+    typeof email !== 'string' ||
+    email.length > 254 ||
+    !/^\S+@\S+\.\S+$/.test(email)
+  ) {
+    return sendJson(res, 400, {
+      error: { code: 'INVALID_EMAIL', message: 'A valid email is required.' }
+    }, cors);
+  }
+
+  if (
+    typeof password !== 'string' ||
+    password.length < 8 ||
+    password.length > 128
+  ) {
+    return sendJson(res, 400, {
+      error: { code: 'WEAK_PASSWORD', message: 'Password must contain 8 to 128 characters.' }
+    }, cors);
+  }
+
+  const user = createUser({
+    email,
+    password,
+    profile: { diet, allergens, city, budget, address }
+  });
+
+  return sendJson(res, 201, {
+    token: issueToken(user.id),
+    user,
+    expires_in: '24h'
+  }, cors);
+}
     if (pathname === '/api/auth/login' && req.method === 'POST') {
-      const { value } = await readBody(req); return sendJson(res, 200, login(value.email || '', value.password || ''), cors);
-    }
+  const { value } = await readBody(req, 20_000);
+
+  const email = typeof value.email === 'string'
+    ? value.email.trim().toLowerCase()
+    : '';
+
+  const ip = req.socket?.remoteAddress || 'unknown';
+  const windowMs = 15 * 60 * 1000;
+
+  // Maximum 50 login attempts per IP in 15 minutes.
+  const ipLimit = consumeRateLimit(
+    `login-ip:${ip}`,
+    50,
+    windowMs,
+    windowMs
+  );
+
+  if (!ipLimit.allowed) {
+    return sendJson(
+      res,
+      429,
+      { error: { code: 'RATE_LIMITED', message: 'Too many login attempts. Try again later.' } },
+      { ...cors, 'Retry-After': String(ipLimit.retryAfter) }
+    );
+  }
+
+  // Maximum 8 attempts for this email and IP combination.
+  const accountLimit = consumeRateLimit(
+    `login-account:${ip}:${email}`,
+    8,
+    windowMs,
+    windowMs
+  );
+
+  if (!accountLimit.allowed) {
+    return sendJson(
+      res,
+      429,
+      { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again in 15 minutes.' } },
+      { ...cors, 'Retry-After': String(accountLimit.retryAfter) }
+    );
+  }
+
+  return sendJson(
+    res,
+    200,
+    login(email, value.password || ''),
+    cors
+  );
+}
 
     if (pathname === '/mcp') {
       if (req.method !== 'POST') return sendJson(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Use Streamable HTTP POST requests to /mcp.' } }, { ...cors, Allow: 'POST' });
@@ -147,6 +330,37 @@ const server = http.createServer(async (req, res) => {
           cursor_config: { mcpServers: { twiggy: { url: endpoint, headers: { Authorization: 'Bearer <YOUR_TOKEN>' } } } } }, cors);
       }
       if (req.method === 'POST' && pathname === '/api/chat') {
+        const minuteLimit = consumeRateLimit(
+  `chat-minute:${user.id}`,
+  20,
+  60 * 1000,
+  60 * 1000
+);
+
+if (!minuteLimit.allowed) {
+  return sendJson(res, 429, {
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many chat requests. Please try again shortly.'
+    }
+  }, { ...cors, 'Retry-After': String(minuteLimit.retryAfter) });
+}
+
+const hourLimit = consumeRateLimit(
+  `chat-hour:${user.id}`,
+  100,
+  60 * 60 * 1000,
+  60 * 60 * 1000
+);
+
+if (!hourLimit.allowed) {
+  return sendJson(res, 429, {
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Hourly chat request limit reached. Please try again later.'
+    }
+  }, { ...cors, 'Retry-After': String(hourLimit.retryAfter) });
+}
         const { value } = await readBody(req, 100_000);
         const text = String(value.text || '').trim();
         if (!text) return sendJson(res, 400, { error: { code: 'EMPTY_MESSAGE', message: 'Message text is required.' } }, cors);

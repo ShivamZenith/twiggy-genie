@@ -5,6 +5,7 @@ import {
   dishBlockReasons, dishEta, normalizeText, sanitizeRestaurantDescription,
   safeForProfile, travelMinutes
 } from './guardrails.js';
+import { validateProfile } from './auth.js';
 
 const restaurantById = new Map(allRestaurants.map((r) => [r.id, r]));
 const dishById = new Map(allDishes.map((d) => [d.id, d]));
@@ -176,47 +177,192 @@ export function getMenu(userId, restaurantId, options = {}) {
   };
 }
 
+
 export function addToCart(userId, args = {}) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) {
+    throw Object.assign(
+      new Error('Cart arguments must be an object.'),
+      { code: 'INVALID_ARGUMENTS' }
+    );
+  }
+
   const profile = getProfile(userId);
   const dish = getDish(args.dish_id);
-  if (!dish) throw Object.assign(new Error('Dish not found'), { code: 'DISH_NOT_FOUND' });
+
+  if (!dish) {
+    throw Object.assign(
+      new Error('Dish not found.'),
+      { code: 'DISH_NOT_FOUND' }
+    );
+  }
+
   const restaurant = getRestaurant(dish.restaurant_id);
   checkDishForUser(dish, restaurant, profile);
-  const quantity = Math.max(0, Math.min(99, Number(args.quantity ?? 1)));
-  if (!Number.isInteger(quantity)) throw Object.assign(new Error('Quantity must be a whole number.'), { code: 'INVALID_QUANTITY' });
+
+  const mode = args.mode ?? 'add';
+
+  if (!['add', 'set', 'swap'].includes(mode)) {
+    throw Object.assign(
+      new Error('Invalid cart operation.'),
+      { code: 'INVALID_CART_MODE' }
+    );
+  }
+
+  const quantity = args.quantity ?? 1;
+  const minimum = mode === 'set' ? 0 : 1;
+
+  if (
+    !Number.isSafeInteger(quantity) ||
+    quantity < minimum ||
+    quantity > 99
+  ) {
+    throw Object.assign(
+      new Error(`Quantity must be a whole number from ${minimum} to 99.`),
+      { code: 'INVALID_QUANTITY' }
+    );
+  }
+
+  if (
+    args.replace_cart !== undefined &&
+    typeof args.replace_cart !== 'boolean'
+  ) {
+    throw Object.assign(
+      new Error('replace_cart must be a boolean.'),
+      { code: 'INVALID_ARGUMENTS' }
+    );
+  }
+
+  if (
+    args.replace_dish_id !== undefined &&
+    (
+      typeof args.replace_dish_id !== 'string' ||
+      !/^D\d{4}$/.test(args.replace_dish_id)
+    )
+  ) {
+    throw Object.assign(
+      new Error('Invalid replacement dish ID.'),
+      { code: 'INVALID_ARGUMENTS' }
+    );
+  }
+
   const row = cartRow(userId);
   const current = row ? JSON.parse(row.items_json) : [];
   let next = current;
+
+  // Do not mix dishes from different restaurants.
   if (row?.restaurant_id && row.restaurant_id !== restaurant.id) {
-    if (!args.replace_cart) throw Object.assign(new Error('Your cart contains items from another restaurant. Set replace_cart=true to clear it and switch restaurants.'), { code: 'CART_RESTAURANT_MISMATCH' });
+    if (args.replace_cart !== true) {
+      throw Object.assign(
+        new Error(
+          'Your cart contains items from another restaurant. Set replace_cart=true to switch restaurants.'
+        ),
+        { code: 'CART_RESTAURANT_MISMATCH' }
+      );
+    }
+
     next = [];
   }
-  const mode = args.mode || 'add';
-  const existing = next.find((item) => item.dish_id === dish.id);
+
   if (mode === 'set') {
-    if (quantity === 0) next = next.filter((item) => item.dish_id !== dish.id);
-    else if (existing) existing.quantity = quantity;
-    else next.push({ dish_id: dish.id, quantity });
+    const existing = next.find(
+      item => item.dish_id === dish.id
+    );
+
+    if (quantity === 0) {
+      next = next.filter(
+        item => item.dish_id !== dish.id
+      );
+    } else if (existing) {
+      existing.quantity = quantity;
+    } else {
+      next.push({
+        dish_id: dish.id,
+        quantity
+      });
+    }
+
   } else if (mode === 'swap') {
     const replaceId = args.replace_dish_id;
-    if (replaceId) next = next.filter((item) => item.dish_id !== replaceId);
-    if (quantity > 0) {
-      const already = next.find((item) => item.dish_id === dish.id);
-      if (already) already.quantity += quantity;
-      else next.push({ dish_id: dish.id, quantity });
+
+    if (replaceId) {
+      next = next.filter(
+        item => item.dish_id !== replaceId
+      );
     }
+
+    const existing = next.find(
+      item => item.dish_id === dish.id
+    );
+
+    if (existing) {
+      existing.quantity += quantity;
+    } else {
+      next.push({
+        dish_id: dish.id,
+        quantity
+      });
+    }
+
   } else {
-    if (existing) existing.quantity += quantity;
-    else if (quantity > 0) next.push({ dish_id: dish.id, quantity });
+    const existing = next.find(
+      item => item.dish_id === dish.id
+    );
+
+    if (existing) {
+      existing.quantity += quantity;
+    } else {
+      next.push({
+        dish_id: dish.id,
+        quantity
+      });
+    }
   }
-  next = next.filter((item) => item.quantity > 0);
-  const overBudgetItem = next.map((item) => getDish(item.dish_id)).find((item) => profile.budget != null && item.price > Number(profile.budget));
+
+  // Validate final quantities, including accumulated quantities.
+  next = next.filter(item => item.quantity > 0);
+
+  if (
+    next.some(
+      item =>
+        !Number.isSafeInteger(item.quantity) ||
+        item.quantity < 1 ||
+        item.quantity > 99
+    )
+  ) {
+    throw Object.assign(
+      new Error('Each dish quantity must be between 1 and 99.'),
+      { code: 'INVALID_QUANTITY' }
+    );
+  }
+
+  // Always obtain the actual price from the server catalogue.
+  const overBudgetItem = next
+    .map(item => getDish(item.dish_id))
+    .find(
+      item =>
+        !item ||
+        (profile.budget != null &&
+          item.price > Number(profile.budget))
+    );
+
   if (overBudgetItem) {
-    throw Object.assign(new Error(`${overBudgetItem.name} costs ₹${overBudgetItem.price}, above your per-dish budget of ₹${profile.budget}.`), { code: 'BUDGET_EXCEEDED', details: { dish_price: overBudgetItem.price, budget: profile.budget } });
+    throw Object.assign(
+      new Error(
+        `${overBudgetItem.name} exceeds your saved per-dish budget of ₹${profile.budget}.`
+      ),
+      { code: 'BUDGET_EXCEEDED' }
+    );
   }
-  writeCart(userId, next.length ? restaurant.id : null, next);
+
+  writeCart(
+    userId,
+    next.length ? restaurant.id : null,
+    next
+  );
+
   return buildCart(userId);
 }
+
 
 export function viewCart(userId) { return buildCart(userId); }
 
@@ -246,8 +392,33 @@ export function previewOrder(userId) {
 }
 
 export function placeOrder(userId, args = {}) {
-  const confirmationId = String(args.confirmation_id || '');
-  if (!confirmationId) throw Object.assign(new Error('confirmation_id is required. Run preview_order first.'), { code: 'CONFIRMATION_REQUIRED' });
+  db.exec('BEGIN IMMEDIATE');
+
+  try {
+    const result = placeOrderInTransaction(userId, args);
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {}
+
+    throw error;
+  }
+}
+
+function placeOrderInTransaction(userId, args = {}) {
+  const confirmationId =
+    typeof args.confirmation_id === 'string'
+      ? args.confirmation_id.trim()
+      : '';
+
+  if (!confirmationId) {
+    throw Object.assign(
+      new Error('confirmation_id is required. Run preview_order first.'),
+      { code: 'CONFIRMATION_REQUIRED' }
+    );
+  }
   const preview = db.prepare('SELECT * FROM previews WHERE confirmation_id = ? AND user_id = ?').get(confirmationId, userId);
   if (!preview) throw Object.assign(new Error('Confirmation not found. Preview the current cart again.'), { code: 'CONFIRMATION_INVALID' });
   if (preview.used_at) throw Object.assign(new Error('This confirmation has already been used.'), { code: 'CONFIRMATION_USED' });
@@ -339,19 +510,36 @@ export function listOrders(userId, limit = 10) {
 }
 
 export function updateProfile(userId, patch = {}) {
-  const current = getProfile(userId);
-  const next = { ...current };
-  for (const key of ['diet', 'allergens', 'city', 'budget', 'address', 'lat', 'lng']) {
-    if (Object.hasOwn(patch, key)) next[key] = patch[key];
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+    throw Object.assign(new Error('Invalid profile data.'), {
+      code: 'INVALID_PROFILE'
+    });
   }
-  if (!['veg', 'jain', 'eggetarian', 'nonveg'].includes(next.diet)) throw Object.assign(new Error('diet must be veg, jain, eggetarian, or nonveg.'), { code: 'INVALID_DIET' });
-  if (!['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'].includes(next.city)) throw Object.assign(new Error('Unsupported city.'), { code: 'INVALID_CITY' });
-  if (!Array.isArray(next.allergens)) throw Object.assign(new Error('allergens must be an array.'), { code: 'INVALID_ALLERGENS' });
-  if (next.budget != null && (!Number.isFinite(Number(next.budget)) || Number(next.budget) < 1)) throw Object.assign(new Error('budget must be a positive number.'), { code: 'INVALID_BUDGET' });
-  if (next.lat != null && !Number.isFinite(Number(next.lat))) throw Object.assign(new Error('lat must be numeric.'), { code: 'INVALID_LOCATION' });
-  if (next.lng != null && !Number.isFinite(Number(next.lng))) throw Object.assign(new Error('lng must be numeric.'), { code: 'INVALID_LOCATION' });
-  db.prepare('UPDATE users SET profile_json=? WHERE id=?').run(JSON.stringify(next), userId);
+
+  const current = getProfile(userId);
+  const allowedKeys = [
+    'diet', 'allergens', 'city', 'budget',
+    'address', 'lat', 'lng'
+  ];
+
+  const cleanPatch = {};
+
+  for (const key of allowedKeys) {
+    if (Object.hasOwn(patch, key)) {
+      cleanPatch[key] = patch[key];
+    }
+  }
+
+  const next = validateProfile({
+    ...current,
+    ...cleanPatch
+  });
+
+  db.prepare('UPDATE users SET profile_json=? WHERE id=?')
+    .run(JSON.stringify(next), userId);
+
   invalidatePreviews(userId);
+
   return next;
 }
 

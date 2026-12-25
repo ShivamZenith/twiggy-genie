@@ -1,4 +1,4 @@
-import { authenticateToken } from './auth.js';
+import { authenticateToken, consumeRateLimit } from './auth.js';
 import { executeTool, toolDefinitions, toolNames } from './toolkit.js';
 
 const CURRENT_PROTOCOL = '2026-07-28';
@@ -115,6 +115,28 @@ export async function handleMcpRequest(req, res, rawBody) {
   catch (error) {
     res.writeHead(error.status || 401, { ...cors, 'WWW-Authenticate': 'Bearer realm="twiggy-genie"' });
     res.end(JSON.stringify({ error: { code: error.code || 'AUTH_REQUIRED', message: error.message } }));
+    return;
+  }
+
+    const mcpLimit = consumeRateLimit(
+    `mcp:${user.id}`,
+    240,
+    60 * 1000,
+    60 * 1000
+  );
+
+  if (!mcpLimit.allowed) {
+    sendJson(
+      res,
+      429,
+      {
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many MCP requests. Please try again shortly.'
+        }
+      },
+      { ...cors, 'Retry-After': String(mcpLimit.retryAfter) }
+    );
     return;
   }
 

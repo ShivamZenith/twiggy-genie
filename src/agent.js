@@ -264,6 +264,9 @@ Use tools for factual catalog, cart and order data. Never invent dishes or avail
     { role: 'user', content: text }
   ];
   let finalText = '';
+  const MAX_TOOL_CALLS = 8;
+  let toolCallCount = 0;
+
   for (let round = 0; round < 3; round++) {
     const response = await fetch(endpoint, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
@@ -282,8 +285,35 @@ Use tools for factual catalog, cart and order data. Never invent dishes or avail
     for (const call of streamed.toolCalls) {
       const name = call.function.name;
       let args = {};
-      try { args = JSON.parse(call.function.arguments || '{}'); } catch { args = {}; }
-      if (!toolNames.includes(name)) {
+try {
+  args = JSON.parse(call.function.arguments || '{}');
+} catch {
+  args = {};
+}
+
+if (toolCallCount >= MAX_TOOL_CALLS) {
+  const limited = {
+    error: {
+      code: 'TOOL_CALL_LIMIT',
+      message: 'Maximum of 8 tool calls reached for this request. Please continue in a new message.'
+    }
+  };
+
+  send(emit, 'tool_call', { name, arguments: args });
+  send(emit, 'tool_result', { name, result: limited, isError: true });
+
+  messages.push({
+    role: 'tool',
+    tool_call_id: call.id,
+    content: JSON.stringify(limited)
+  });
+
+  continue;
+}
+
+toolCallCount += 1;
+
+if (!toolNames.includes(name)) {
         messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ error: { code: 'UNKNOWN_TOOL' } }) });
         continue;
       }

@@ -45,4 +45,14 @@ CREATE TABLE IF NOT EXISTS previews (
   second_confirmation_expires_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_previews_user ON previews(user_id);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  bucket_key TEXT PRIMARY KEY,
+  hits INTEGER NOT NULL,
+  window_started_at INTEGER NOT NULL,
+  blocked_until INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_window
+ON rate_limits(window_started_at);
 `);
