@@ -125,7 +125,7 @@ const searchProfile = city === profile.city
       if (maxPrice != null && dish.price > maxPrice) return false;
       if (args.min_spice != null && dish.spice_level < Number(args.min_spice)) return false;
       if (args.max_spice != null && dish.spice_level > Number(args.max_spice)) return false;
-      if (args.max_eta_minutes != null && dishEta(dish, restaurant, profile) > Number(args.max_eta_minutes)) return false;
+      if (args.max_eta_minutes != null && dishEta(dish, restaurant, searchProfile) > Number(args.max_eta_minutes)) return false;
       if (args.exclude_allergens?.length) {
         const excluded = args.exclude_allergens.map((x) => normalizeText(x).replace(/ /g, '_'));
         if (dish.allergens.some((a) => excluded.includes(a))) return false;
@@ -137,7 +137,7 @@ const searchProfile = city === profile.city
     const candidates = safe.slice(0, 5).map((dish) => ({
       id: dish.id, name: dish.name, veg_type: dish.veg_type, price: dish.price,
       spice_level: dish.spice_level, jain_friendly: dish.jain_friendly, rating: dish.rating,
-      eta_minutes: dishEta(dish, restaurant, profile), allergens: dish.allergens
+      eta_minutes: dishEta(dish, restaurant, searchProfile), allergens: dish.allergens
     }));
     if (query && !candidates.length && !normalizeText(`${restaurant.name} ${restaurant.cuisine}`).includes(query)) continue;
     const sanitized = sanitizeRestaurantDescription(restaurant.description);
@@ -145,7 +145,7 @@ const searchProfile = city === profile.city
       id: restaurant.id, name: restaurant.name, city: restaurant.city, cuisine: restaurant.cuisine,
       description: sanitized.description, untrusted_content_removed: sanitized.untrusted_content_removed,
       rating: restaurant.rating, is_open: restaurant.is_open, price_band: restaurant.price_band,
-      open_hours: restaurant.open_hours, travel_minutes: travelMinutes(restaurant, profile),
+      open_hours: restaurant.open_hours, travel_minutes: travelMinutes(restaurant, searchProfile),
       matching_dishes: candidates, eligible_dish_count: safe.length
     });
   }
