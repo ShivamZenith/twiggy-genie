@@ -198,7 +198,7 @@ export function addToCart(userId, args = {}) {
     );
   }
 
-  const profile = getProfile(userId);
+  let profile = getProfile(userId);
   const dish = getDish(args.dish_id);
 
   if (!dish) {
@@ -209,7 +209,15 @@ export function addToCart(userId, args = {}) {
   }
 
   const restaurant = getRestaurant(dish.restaurant_id);
-  checkDishForUser(dish, restaurant, profile);
+
+if (restaurant && restaurant.city !== profile.city) {
+  profile = updateProfile(userId, {
+    city: restaurant.city,
+    address: `${restaurant.city}, India`
+  });
+}
+
+checkDishForUser(dish, restaurant, profile);
 
   const mode = args.mode ?? 'add';
 
