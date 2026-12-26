@@ -407,6 +407,20 @@ export function previewOrder(userId) {
   }
   if (cart.warnings.includes('BUDGET_EXCEEDED')) throw Object.assign(new Error('The cart is above your saved budget. Update your budget before checking out.'), { code: 'BUDGET_EXCEEDED' });
   const profile = getProfile(userId);
+    const address = String(profile.address || '').trim();
+  const genericAddress = `${profile.city}, India`;
+
+  if (
+    !address ||
+    address.toLowerCase() === genericAddress.toLowerCase() ||
+    address.length < 15
+  ) {
+    throw Object.assign(
+      new Error('Please provide your complete delivery address, including house or flat number, street or locality, city and PIN code, before reviewing your order.'),
+      { code: 'ADDRESS_REQUIRED' }
+    );
+  }
+
   const confirmationId = `twc_${crypto.randomBytes(18).toString('hex')}`;
   const snapshot = {
     restaurant_id: cart.restaurant.id, restaurant_name: cart.restaurant.name,
