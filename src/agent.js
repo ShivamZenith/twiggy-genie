@@ -26,7 +26,7 @@ function parseEta(text) {
   return match ? Number(match[1]) : null;
 }
 function extractDeliveryAddress(text) {
-  const match = /(?:my\s+)?(?:delivery\s+)?address\s+is\s+(.+)/i.exec(text.trim());
+  const match = /(?:my\s+)?(?:delivery\s+)?address\s+is\s+([\s\S]+)/i.exec(text.trim());
   if (!match) return null;
 
   const address = match[1].trim().replace(/[.!]+$/, '');
